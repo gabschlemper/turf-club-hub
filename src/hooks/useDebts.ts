@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 import type { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 
 export type Debt = Tables<'debts'>;
@@ -18,10 +19,12 @@ export interface DebtWithAthlete extends Debt {
 export function useDebts() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   // Fetch all debts (for admins) with athlete info
   const { data: debts = [], isLoading, error } = useQuery({
-    queryKey: ['debts'],
+    queryKey: ['debts', user?.id],
+    enabled: !!user,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('debts')
@@ -103,6 +106,7 @@ export function useDebts() {
         .from('debts')
         .update(updates)
         .eq('id', id)
+        .is('deleted_at', null)
         .select()
         .single();
 
@@ -110,7 +114,8 @@ export function useDebts() {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['debts'] });
+      queryClient.invalidateQueries({ queryKey: ['debts', user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['my-debts'] });
       toast({
         title: 'Dívida atualizada',
         description: 'A dívida foi atualizada com sucesso.',
@@ -230,8 +235,10 @@ export function useDebts() {
 
 // Hook for athletes to view their own debts
 export function useMyDebts() {
+  const { user } = useAuth();
   const { data: debts = [], isLoading, error } = useQuery({
-    queryKey: ['my-debts'],
+    queryKey: ['my-debts', user?.id],
+    enabled: !!user,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('debts')

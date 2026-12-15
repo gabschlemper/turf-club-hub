@@ -3,3 +3,4 @@
 - Finance hook tests mock the data client and run in Vitest/jsdom, so payment rules can be checked without changing club records.
 - Keep soft_delete SECURITY INVOKER with fixed statements for its allowed tables and authenticated admin checks; caller RLS must enforce club isolation without dynamic SQL.
 - The soft-delete browser regression runs only on its own event fixtures, so security checks never delete existing business records.
+- Debt payment edits use debtPaymentUpdate to clear both payment fields atomically when reopening; overdue status remains derived from due_date, independently of expenses.

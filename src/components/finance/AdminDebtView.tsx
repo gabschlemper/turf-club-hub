@@ -27,6 +27,9 @@ import { DebtFormDialog } from './DebtFormDialog';
 import { BulkDebtDialog } from './BulkDebtDialog';
 import { useDebts, type DebtWithAthlete, type Debt } from '@/hooks/useDebts';
 import { useAuth } from '@/contexts/AuthContext';
+import { debtPaymentUpdate } from '@/lib/finance/debtPayment';
+import { isPast, isToday } from 'date-fns';
+import { parseLocalDate } from '@/lib/dateUtils';
 
 export function AdminDebtView() {
   const { user } = useAuth();
@@ -53,7 +56,8 @@ export function AdminDebtView() {
 
       // Status filter
       const isPaid = !!debt.paid_at;
-      const isOverdue = !isPaid && new Date(debt.due_date) < new Date();
+      const dueDate = parseLocalDate(debt.due_date);
+      const isOverdue = !isPaid && isPast(dueDate) && !isToday(dueDate);
 
       switch (statusFilter) {
         case 'open':
@@ -72,7 +76,10 @@ export function AdminDebtView() {
   const stats = useMemo(() => {
     const open = debts.filter(d => !d.paid_at);
     const paid = debts.filter(d => d.paid_at);
-    const overdue = open.filter(d => new Date(d.due_date) < new Date());
+    const overdue = open.filter(d => {
+      const dueDate = parseLocalDate(d.due_date);
+      return isPast(dueDate) && !isToday(dueDate);
+    });
 
     return {
       totalOpen: open.reduce((acc, d) => acc + Number(d.amount), 0),
@@ -83,7 +90,7 @@ export function AdminDebtView() {
     };
   }, [debts]);
 
-  const handleCreateDebt = async (data: { athlete_id: string; description: string; amount: number; due_date: string }) => {
+  const handleCreateDebt = async ({ payment_status, ...data }: { athlete_id: string; description: string; amount: number; due_date: string; payment_status: 'paid' | 'open' }) => {
     await createDebt.mutateAsync({
       ...data,
       created_by: user?.id,
@@ -92,13 +99,14 @@ export function AdminDebtView() {
     setFormDialogOpen(false);
   };
 
-  const handleUpdateDebt = async (data: { athlete_id: string; description: string; amount: number; due_date: string }) => {
+  const handleUpdateDebt = async (data: { athlete_id: string; description: string; amount: number; due_date: string; payment_status: 'paid' | 'open' }) => {
     if (!editingDebt) return;
     await updateDebt.mutateAsync({
       id: editingDebt.id,
       description: data.description,
       amount: data.amount,
       due_date: data.due_date,
+      ...debtPaymentUpdate(data.payment_status, editingDebt, data.amount),
     });
     setEditingDebt(null);
     setFormDialogOpen(false);

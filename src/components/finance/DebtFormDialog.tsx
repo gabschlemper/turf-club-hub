@@ -38,6 +38,7 @@ const debtFormSchema = z.object({
     return !isNaN(num) && num > 0;
   }, 'Valor deve ser maior que zero'),
   due_date: z.date({ required_error: 'Data de vencimento é obrigatória' }),
+  payment_status: z.enum(['paid', 'open']),
 });
 
 type DebtFormData = z.infer<typeof debtFormSchema>;
@@ -46,7 +47,7 @@ interface DebtFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   debt?: DebtWithAthlete | Debt | null;
-  onSubmit: (data: { athlete_id: string; description: string; amount: number; due_date: string }) => void;
+  onSubmit: (data: { athlete_id: string; description: string; amount: number; due_date: string; payment_status: 'paid' | 'open' }) => void;
   isLoading?: boolean;
 }
 
@@ -67,6 +68,7 @@ export function DebtFormDialog({
       description: '',
       amount: '',
       due_date: undefined,
+      payment_status: 'open',
     },
   });
 
@@ -77,6 +79,7 @@ export function DebtFormDialog({
         description: debt.description,
         amount: String(debt.amount).replace('.', ','),
         due_date: new Date(debt.due_date + 'T12:00:00'),
+        payment_status: debt.paid_at ? 'paid' : 'open',
       });
     } else {
       form.reset({
@@ -84,6 +87,7 @@ export function DebtFormDialog({
         description: '',
         amount: '',
         due_date: undefined,
+        payment_status: 'open',
       });
     }
   }, [debt, form]);
@@ -94,6 +98,7 @@ export function DebtFormDialog({
       description: data.description.trim(),
       amount: parseFloat(data.amount.replace(',', '.')),
       due_date: format(data.due_date, 'yyyy-MM-dd'),
+      payment_status: data.payment_status,
     });
   };
 
@@ -193,6 +198,23 @@ export function DebtFormDialog({
                 </FormItem>
               )}
             />
+
+            {isEditing && (
+              <FormField control={form.control} name="payment_status" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Situação do pagamento</FormLabel>
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                    <SelectContent>
+                      <SelectItem value="paid">Pago</SelectItem>
+                      <SelectItem value="open">Não paga (em aberto / vencida)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">Ao selecionar Não paga, o pagamento será desfeito. Se a data de vencimento já passou, a dívida aparecerá como Vencida; caso contrário, Em aberto.</p>
+                  <FormMessage />
+                </FormItem>
+              )} />
+            )}
 
             <div className="flex gap-3 pt-4">
               <Button
