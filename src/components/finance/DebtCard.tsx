@@ -109,18 +109,20 @@ export function DebtCard({
               {getStatusBadge()}
             </div>
 
-            {showActions && !isPaid && (
+            {showActions && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="h-7 w-7 p-0 shrink-0">
+                  <Button variant="ghost" size="sm" className="h-7 w-7 p-0 shrink-0" aria-label="Ações da dívida">
                     <MoreVertical className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => onMarkPaid?.(debt.id)}>
-                    <CheckCircle className="w-4 h-4 mr-2 text-emerald-500" />
-                    Marcar como Pago
-                  </DropdownMenuItem>
+                  {!isPaid && (
+                    <DropdownMenuItem onClick={() => onMarkPaid?.(debt.id)}>
+                      <CheckCircle className="w-4 h-4 mr-2 text-emerald-500" />
+                      Marcar como Pago
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem onClick={() => onEdit?.(debt)}>
                     <Pencil className="w-4 h-4 mr-2" />
                     Editar
