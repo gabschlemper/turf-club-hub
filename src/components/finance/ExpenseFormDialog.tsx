@@ -3,16 +3,12 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
-import { CalendarIcon } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { cn } from '@/lib/utils';
+import { DatePickerInput } from '@/components/ui/date-picker-input';
 import type { Expense, ExpenseFormValues } from '@/hooks/useExpenses';
 
 const schema = z.object({
@@ -97,19 +93,13 @@ export function ExpenseFormDialog({ open, onOpenChange, expense, onSubmit, isLoa
             <FormField control={form.control} name="expense_date" render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>Data</FormLabel>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <FormControl>
-                      <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                        {field.value ? format(field.value, 'dd/MM/yyyy') : <span>Selecione a data</span>}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button>
-                    </FormControl>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar mode="single" selected={field.value} onSelect={field.onChange} locale={ptBR} initialFocus />
-                  </PopoverContent>
-                </Popover>
+                <FormControl>
+                  <DatePickerInput
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="DD/MM/AAAA"
+                  />
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}/>
