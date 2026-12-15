@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +22,8 @@ interface DebtCardProps {
   onEdit?: (debt: DebtWithAthlete | Debt) => void;
   onDelete?: (id: string) => void;
   onMarkPaid?: (id: string) => void;
+  onPaymentChange?: (debt: DebtWithAthlete | Debt, paid: boolean) => void;
+  isUpdatingPayment?: boolean;
 }
 
 export function DebtCard({ 
@@ -30,6 +33,8 @@ export function DebtCard({
   onEdit,
   onDelete,
   onMarkPaid,
+  onPaymentChange,
+  isUpdatingPayment = false,
 }: DebtCardProps) {
   const dueDate = parseLocalDate(debt.due_date);
   const isPaid = !!debt.paid_at;
@@ -117,7 +122,7 @@ export function DebtCard({
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  {!isPaid && (
+                  {!isPaid && !onPaymentChange && (
                     <DropdownMenuItem onClick={() => onMarkPaid?.(debt.id)}>
                       <CheckCircle className="w-4 h-4 mr-2 text-emerald-500" />
                       Marcar como Pago
@@ -139,6 +144,18 @@ export function DebtCard({
             )}
           </div>
         </div>
+
+        {showActions && onPaymentChange && (
+          <label className="mt-2 flex min-h-11 cursor-pointer items-center justify-end gap-2 text-xs text-muted-foreground">
+            {isUpdatingPayment ? 'Salvando...' : 'Pago'}
+            <Switch
+              checked={isPaid}
+              disabled={isUpdatingPayment}
+              onCheckedChange={(paid) => onPaymentChange(debt, paid)}
+              aria-label={`Pagamento de ${debt.description}${athleteName ? ` — ${athleteName}` : ''}`}
+            />
+          </label>
+        )}
 
         {isPaid && debt.paid_at && (
           <div className="mt-3 pt-3 border-t border-border/50">

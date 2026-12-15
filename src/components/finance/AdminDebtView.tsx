@@ -33,7 +33,7 @@ import { parseLocalDate } from '@/lib/dateUtils';
 
 export function AdminDebtView() {
   const { user } = useAuth();
-  const { debts, isLoading, createDebt, createBulkDebts, updateDebt, markAsPaid, deleteDebt } = useDebts();
+  const { debts, isLoading, createDebt, createBulkDebts, updateDebt, deleteDebt } = useDebts();
   
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'paid' | 'overdue'>('all');
@@ -41,7 +41,7 @@ export function AdminDebtView() {
   const [bulkDialogOpen, setBulkDialogOpen] = useState(false);
   const [editingDebt, setEditingDebt] = useState<DebtWithAthlete | Debt | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
-  const [payConfirmId, setPayConfirmId] = useState<string | null>(null);
+  const [paymentUpdatingId, setPaymentUpdatingId] = useState<string | null>(null);
 
   // Filter debts
   const filteredDebts = useMemo(() => {
@@ -130,10 +130,19 @@ export function AdminDebtView() {
     setDeleteConfirmId(null);
   };
 
-  const handleMarkPaid = async () => {
-    if (!payConfirmId) return;
-    await markAsPaid.mutateAsync({ id: payConfirmId });
-    setPayConfirmId(null);
+  const handlePaymentChange = async (debt: DebtWithAthlete | Debt, paid: boolean) => {
+    if (paymentUpdatingId) return;
+    setPaymentUpdatingId(debt.id);
+    try {
+      await updateDebt.mutateAsync({
+        id: debt.id,
+        ...debtPaymentUpdate(paid ? 'paid' : 'open', debt, Number(debt.amount)),
+      });
+    } catch {
+      // The mutation displays the error; keep the last saved payment state.
+    } finally {
+      setPaymentUpdatingId(null);
+    }
   };
 
   if (isLoading) {
@@ -270,7 +279,8 @@ export function AdminDebtView() {
               showActions
               onEdit={handleEdit}
               onDelete={(id) => setDeleteConfirmId(id)}
-              onMarkPaid={(id) => setPayConfirmId(id)}
+              onPaymentChange={handlePaymentChange}
+              isUpdatingPayment={!!paymentUpdatingId || updateDebt.isPending}
             />
           ))
         )}
@@ -314,23 +324,6 @@ export function AdminDebtView() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Pay Confirmation */}
-      <AlertDialog open={!!payConfirmId} onOpenChange={() => setPayConfirmId(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar Pagamento</AlertDialogTitle>
-            <AlertDialogDescription>
-              Deseja marcar esta dívida como paga? O pagamento será registrado com a data atual.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleMarkPaid}>
-              Confirmar Pagamento
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }
