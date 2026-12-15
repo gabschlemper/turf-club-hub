@@ -48,6 +48,8 @@ export function useExpenses() {
         description: values.description?.trim() || null,
         amount: values.amount,
         expense_date: values.expense_date,
+        paid_at: new Date().toISOString(),
+        paid_amount: values.amount,
       };
       const { data, error } = await supabase.from('expenses').insert(payload).select().single();
       if (error) throw error;
@@ -69,6 +71,7 @@ export function useExpenses() {
           description: values.description?.trim() || null,
           amount: values.amount,
           expense_date: values.expense_date,
+          paid_amount: values.amount,
         })
         .eq('id', id)
         .is('deleted_at', null)
@@ -80,38 +83,6 @@ export function useExpenses() {
     onSuccess: () => {
       invalidate();
       toast({ title: 'Saída atualizada' });
-    },
-    onError: (e: Error) => toast({ variant: 'destructive', title: 'Erro', description: e.message }),
-  });
-
-  const markAsPaid = useMutation({
-    mutationFn: async ({ id, paidAmount }: { id: string; paidAmount?: number }) => {
-      const payload: ExpenseUpdate = { paid_at: new Date().toISOString() };
-      if (typeof paidAmount === 'number') payload.paid_amount = paidAmount;
-
-      const { data, error } = await supabase
-        .from('expenses')
-        .update(payload)
-        .eq('id', id)
-        .is('deleted_at', null)
-        .select()
-        .single();
-      if (error || !data) throw new Error('Não foi possível registrar o pagamento.');
-
-      if (typeof paidAmount !== 'number' && data.paid_amount == null) {
-        const { data: synced } = await supabase
-          .from('expenses')
-          .update({ paid_amount: data.amount })
-          .eq('id', id)
-          .select()
-          .single();
-        return synced ?? data;
-      }
-      return data;
-    },
-    onSuccess: () => {
-      invalidate();
-      toast({ title: 'Pagamento registrado', description: 'A saída foi marcada como paga.' });
     },
     onError: (e: Error) => toast({ variant: 'destructive', title: 'Erro', description: e.message }),
   });
@@ -137,7 +108,6 @@ export function useExpenses() {
     error: query.error,
     createExpense,
     updateExpense,
-    markAsPaid,
     deleteExpense,
   };
 }

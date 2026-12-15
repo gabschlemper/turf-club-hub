@@ -64,6 +64,7 @@ export function ExpenseFormDialog({ open, onOpenChange, expense, onSubmit, isLoa
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>{isEditing ? 'Editar Saída' : 'Nova Saída'}</DialogTitle></DialogHeader>
+        <p className="text-sm text-muted-foreground">Toda saída é registrada como paga pelo valor informado.</p>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
             <FormField control={form.control} name="name" render={({ field }) => (

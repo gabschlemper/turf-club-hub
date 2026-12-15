@@ -1,0 +1,2 @@
+CREATE OR REPLACE FUNCTION public.set_expense_payment() RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$ BEGIN IF NEW.deleted_at IS NULL THEN NEW.paid_at := COALESCE(NEW.paid_at, now()); NEW.paid_amount := NEW.amount; END IF; RETURN NEW; END; $$;
+CREATE TRIGGER expenses_auto_payment BEFORE INSERT OR UPDATE OF amount, paid_at, paid_amount ON public.expenses FOR EACH ROW EXECUTE FUNCTION public.set_expense_payment();
