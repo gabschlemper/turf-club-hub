@@ -110,7 +110,6 @@ export function DatePickerInput({
               disabled={disabled}
               // keep focus in the text box so typing is never interrupted
               onMouseDown={(event) => event.preventDefault()}
-              onClick={() => setOpen((prev) => !prev)}
               className="absolute right-0 top-0 flex h-full w-10 items-center justify-center text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
             >
               <CalendarIcon className="h-4 w-4" />
@@ -136,6 +135,7 @@ export function DatePickerInput({
           <Calendar
             mode="single"
             selected={value}
+            defaultMonth={value ?? new Date()}
             onSelect={handleSelect}
             locale={ptBR}
             initialFocus
