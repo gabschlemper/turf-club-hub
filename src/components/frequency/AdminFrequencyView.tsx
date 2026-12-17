@@ -269,7 +269,7 @@ export function AdminFrequencyView({ athletes, events, attendances }: AdminFrequ
       <div className="p-3 rounded-xl bg-muted/50 text-xs text-muted-foreground">
         <p className="font-medium mb-1">Legenda:</p>
         <p>• Pontos = (Principais × 1.0) + (Extras × 0.25)</p>
-        <p>• % = Taxa de presença nos treinos principais</p>
+        <p>• % = Presença nos principais + bônus dos extras (define a faixa)</p>
       </div>
     </div>
   );

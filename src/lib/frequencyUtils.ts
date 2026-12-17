@@ -226,8 +226,9 @@ export function calculateFrequencyStats(
   // Final rate can exceed 100% with extras
   const attendanceRate = Math.round(baseRate + extraBonus);
   
-  // Get tier based on base rate only (extras don't affect tier)
-  const tier = getTierInfo(Math.round(baseRate));
+  // Tier follows the same combined rate shown to users: principal attendance
+  // plus the bonus from extra trainings.
+  const tier = getTierInfo(attendanceRate);
   
   return {
     principalPoints,
