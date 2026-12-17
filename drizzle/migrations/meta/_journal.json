@@ -15,6 +15,13 @@
       "when": 1797360232988,
       "tag": "0001_secure_soft_delete_caller_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797532260552,
+      "tag": "0002_filtered_finance_report",
+      "breakpoints": true
     }
   ]
 }

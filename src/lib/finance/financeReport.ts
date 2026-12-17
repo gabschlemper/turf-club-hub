@@ -18,6 +18,10 @@ export interface FinanceReportInput {
   clubName: string;
   entries: FinanceEntry[];
   summary: FinanceSummary;
+  periodLabel?: string;
+  search?: string;
+  typeLabel?: string;
+  filenamePeriod?: string;
 }
 
 const BRL = (n: number) => n.toFixed(2).replace('.', ',');
@@ -34,13 +38,16 @@ export const csvFinanceExporter: FinanceReportExporter = {
   format: 'csv',
   mimeType: 'text/csv;charset=utf-8;',
   extension: 'csv',
-  build({ year, month, clubName, entries, summary }) {
+  build({ year, month, clubName, entries, summary, periodLabel, search, typeLabel }) {
     const monthLabel = String(month).padStart(2, '0');
     const lines: string[] = [];
 
-    lines.push(row(['Relatório Financeiro Mensal']));
+    lines.push(row(['Relatório Financeiro']));
     lines.push(row(['Clube', clubName]));
-    lines.push(row(['Período', `${monthLabel}/${year}`]));
+    lines.push(row(['Período', periodLabel ?? `${monthLabel}/${year}`]));
+    lines.push(row(['Busca', search?.trim() || 'Todos']));
+    lines.push(row(['Tipo', typeLabel ?? 'Entradas e saídas']));
+    lines.push(row(['Lançamentos encontrados', entries.length]));
     lines.push('');
 
     lines.push(row(['Resumo']));
@@ -90,9 +97,9 @@ export function downloadReport(
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${filenameBase}_${input.year}-${monthLabel}.${exporter.extension}`;
+  a.download = `${filenameBase}_${input.filenamePeriod ?? `${input.year}-${monthLabel}`}.${exporter.extension}`;
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }

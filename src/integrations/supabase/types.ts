@@ -596,6 +596,15 @@ export type Database = {
         Returns: boolean
       }
       check_coach_email_exists: { Args: { p_email: string }; Returns: boolean }
+      finance_report: {
+        Args: {
+          p_direction?: string
+          p_end: string
+          p_search?: string
+          p_start: string
+        }
+        Returns: Json
+      }
       get_user_club_id: { Args: { _user_id: string }; Returns: string }
       get_user_role: {
         Args: { _user_id: string }
