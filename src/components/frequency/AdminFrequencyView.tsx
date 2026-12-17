@@ -43,7 +43,14 @@ export function AdminFrequencyView({ athletes, events, attendances }: AdminFrequ
       if (genderFilter !== 'all' && athlete.gender !== genderFilter) return false;
       if (tierFilter !== 'all' && stats.tier.tier.toString() !== tierFilter) return false;
       return true;
-    }).sort((a, b) => b.stats.frequency - a.stats.frequency);
+    }).sort((a, b) =>
+      // Order by the percentage shown on the card (attendanceRate) — the same
+      // value that defines the tier — so each group reads top-down from the
+      // highest frequency to the lowest.
+      b.stats.attendanceRate - a.stats.attendanceRate ||
+      b.stats.totalPoints - a.stats.totalPoints ||
+      a.athlete.name.localeCompare(b.athlete.name)
+    );
   }, [athleteStats, categoryFilter, genderFilter, tierFilter]);
 
   // Calculate tier distribution (always show total, not filtered)
